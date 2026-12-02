@@ -174,9 +174,22 @@ button:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .att-row input{width:20px;height:20px;padding:0;accent-color:var(--main)}
 .add-row2{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:10px}
 textarea{width:100%;padding:12px 14px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;background:#f8fafc;outline:none;resize:vertical}
-#waModal,#bwModal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:160;display:flex;align-items:center;justify-content:center;padding:20px}
+#waModal,#bwModal,#serModal,#jbModal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:160;display:flex;align-items:center;justify-content:center;padding:20px}
 .wa-box{width:100%;max-width:420px;background:#fff;border-radius:20px;padding:24px}
 .bw-box{width:100%;max-width:660px;max-height:92vh;overflow:auto;background:#fff;border-radius:20px;padding:24px}
+.jb-box{width:100%;max-width:1000px;max-height:92vh;overflow:auto;background:#fff;border-radius:20px;padding:22px}
+.jb-tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0;align-items:center}
+.jb-tb input,.jb-tb select{padding:9px 10px;font-size:14px;width:100%}
+.jb-tb button{padding:9px 12px;font-size:14px}
+.jb-tbl{max-height:44vh;overflow:auto;border:1px solid #e2e8f0;border-radius:12px;margin:8px 0}
+.jb-tbl table{width:100%;border-collapse:collapse;font-size:13.5px}
+.jb-tbl th{position:sticky;top:0;background:#f1f5f9;padding:8px;text-align:right;z-index:1}
+.jb-tbl td{padding:6px 8px;border-top:1px solid #f1f5f9}
+.jb-tbl select{padding:6px;font-size:13px;width:100%;min-width:130px}
+.jb-tbl tr.chg td{background:#fff7ed}
+.jb-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.jb-bar button{width:auto;padding:10px 18px;font-size:15px}
+.ser-btn{text-align:center}
 .bw-list{max-height:270px;overflow:auto;border:1px solid #e2e8f0;border-radius:12px;margin:8px 0}
 .bw-row{display:flex;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #f1f5f9;font-size:14px;cursor:pointer}
 .bw-row:last-child{border-bottom:0}
@@ -495,6 +508,10 @@ html{-webkit-text-size-adjust:100%}
             <input type="text" id="mJob">
           </div>
           <div class="field">
+            <label>فئة المهنة (اختياري)</label>
+            <select id="mJobCat" data-jobcat></select>
+          </div>
+          <div class="field">
             <label>المؤهل (اختياري)</label>
             <input type="text" id="mQual">
           </div>
@@ -543,6 +560,10 @@ html{-webkit-text-size-adjust:100%}
           <div class="field">
             <label>المهنة (اختياري)</label>
             <input type="text" id="wJob">
+          </div>
+          <div class="field">
+            <label>فئة المهنة (اختياري)</label>
+            <select id="wJobCat" data-jobcat></select>
           </div>
           <div class="field">
             <label>المؤهل (اختياري)</label>
@@ -633,6 +654,7 @@ html{-webkit-text-size-adjust:100%}
           <div id="xExtraF">
             <div class="grid">
               <div class="field"><label>المهنة</label><input type="text" id="xJob"></div>
+              <div class="field"><label>فئة المهنة</label><select id="xJobCat" data-jobcat></select></div>
               <div class="field"><label>المؤهل</label><input type="text" id="xQual"></div>
             </div>
             <div class="field"><label>الجنسية</label><input type="text" id="xNat"></div>
@@ -686,6 +708,16 @@ html{-webkit-text-size-adjust:100%}
     <div class="add-row2"><input type="text" id="gCoach" placeholder="اسم المدرب (اختياري)"><input type="number" id="gMax" min="0" placeholder="الحد الأقصى"></div>
     <div class="chips" id="gamesList"></div>
   </details>
+  <details class="sec games-box hidden" id="jcBox">
+    <summary>💼 فئات المهن (إضافة فئة + تعديل المهن بالجملة)</summary>
+    <div class="add-row" style="grid-template-columns:1fr auto">
+      <input type="text" id="jcName" placeholder="اسم الفئة (مثال: ضباط شرطة، مهندسين، أطباء، رجال أعمال)">
+      <button type="button" class="btn-sm" id="jcAdd">إضافة</button>
+    </div>
+    <div class="chips" id="jcList"></div>
+    <div class="grid" style="margin-top:14px"><button type="button" id="jbOpen">🛠 تعديل فئة المهنة لكل الأعضاء الأساسيين (الزوج والزوجة)</button></div>
+    <div class="hint" style="margin-top:8px">الفئة بتتحط للزوج والزوجة بس. تقدر تضيف فئات جديدة في أي وقت، وتحدد الفئة من التسجيل أو التعديل أو من التعديل بالجملة.</div>
+  </details>
 
   <div class="ver">Data analyst: Mohamed Abd-Elfttah</div>
 </main>
@@ -695,6 +727,24 @@ html{-webkit-text-size-adjust:100%}
   <div class="rp-bar"><b>👁 معاينة التقرير</b><span><button type="button" id="rpPrint">🖨 طباعة / حفظ PDF</button><button type="button" class="btn-outline" id="rpClose">✕ إغلاق</button></span></div>
   <div class="rp-scroll" id="rpScroll"><div id="rpPaper"></div></div>
 </div>
+<div id="serModal" class="hidden"><div class="wa-box">
+  <h2 style="margin-top:0">📊 التقرير التنفيذي الشامل</h2>
+  <div class="hint" style="margin-bottom:12px">اختار الأكواد اللي عايز تقريرها، وكل مجموعة بتطلع في تقرير لوحدها:</div>
+  <div id="serBtns" style="display:grid;gap:8px"></div>
+  <button type="button" class="btn-outline" id="serClose" style="margin-top:12px">إلغاء</button>
+</div></div>
+<div id="jbModal" class="hidden"><div class="jb-box">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">🛠 تعديل فئات المهن بالجملة</h2><button type="button" class="btn-outline" id="jbClose" style="width:auto;padding:8px 16px">✕ إغلاق</button></div>
+  <div class="tabs" style="margin:12px 0 4px"><button type="button" class="tab active" id="jbT1">حسب نص المهنة (الأسرع)</button><button type="button" class="tab" id="jbT2">فرد فرد (بحث + تحديد)</button></div>
+  <div class="jb-tb">
+    <input type="text" id="jbQ" placeholder="🔍 بحث بالاسم أو الكود أو المهنة">
+    <select id="jbF"></select>
+  </div>
+  <div id="jbV1"></div>
+  <div id="jbV2" class="hidden"></div>
+  <div class="jb-bar"><b id="jbCnt">0 تعديل</b><button type="button" id="jbSave">💾 حفظ التعديلات</button><button type="button" class="btn-outline" id="jbUndo">↩ تراجع عن غير المحفوظ</button></div>
+  <div class="hint" style="margin-top:8px">"حسب نص المهنة": كل مهنة مكتوبة (مثلاً "مهندس مدني") تظهر مرة واحدة بعدد أصحابها، تختار لها الفئة وتتطبق على كل أصحابها. اللي مكتوبة مهنتهم فاضية أو محتاجين حالة بحالة استخدم تبويب "فرد فرد". التعديلات مبتتحفظش غير لما تضغط "حفظ".</div>
+</div></div>
 <div id="waModal" class="hidden"><div class="wa-box">
   <h2 style="margin-top:0">💬 رسالة واتساب</h2>
   <div class="field"><label>القالب</label><select id="waT"><option value="renew">تذكير بتجديد العضوية</option><option value="bday">تهنئة عيد ميلاد</option><option value="game">تذكير بموعد التدريب</option><option value="free">رسالة حرة</option></select></div>
@@ -1007,6 +1057,7 @@ onAuthStateChanged(auth, u => {
   isAdmin = !!u && ADMIN_EMAILS.includes((u.email || '').toLowerCase());
   $('login').classList.toggle('hidden', !!u);
   $('gamesBox').classList.toggle('hidden', !isAdmin);
+  $('jcBox').classList.toggle('hidden', !isAdmin);
   $('who').textContent = u ? '👤 ' + u.email + ' — ' + (isAdmin ? 'أدمن' : GATE_USERS[(u.email || '').toLowerCase()] === 'in' ? 'بوابة الدخول' : GATE_USERS[(u.email || '').toLowerCase()] === 'out' ? 'بوابة الخروج' : 'تسجيل وبحث') : '';
    $('logBox').classList.toggle('hidden', !isAdmin);
    $('backupBox').classList.toggle('hidden', !isAdmin);
@@ -1018,15 +1069,15 @@ onAuthStateChanged(auth, u => {
   if (gateDir) setMode('gate');
   else if (!isAdmin && ['dash', 'gate', 'ids'].includes(mode)) setMode('new');
   if (u) {
-    if (!gateDir) loadGames();
+    if (!gateDir) { loadGames(); loadJobCats(); }
     if (isAdmin) loadCfgSrv();
     if (isAdmin || gateDir) startGate();
     if (!unsubFams && !gateDir) unsubFams = onSnapshot(collection(db, 'families'),
-       s => { allFams = new Map(s.docs.map(d => [d.id, d.data()])); if (mode === 'dash') renderDash(); if (mode === 'members') renderMembers(); if (mode === 'att') renderRoster(); renderGames(); }, () => {});
+       s => { allFams = new Map(s.docs.map(d => [d.id, d.data()])); if (mode === 'dash') renderDash(); if (mode === 'members') renderMembers(); if (mode === 'att') renderRoster(); renderGames(); renderJobCats(); if (!$('jbModal').classList.contains('hidden')) renderJb(); }, () => {});
   } else {
     if (unsubFams) { unsubFams(); unsubFams = null; }
     stopGate();
-    allFams = new Map(); found = null; hideFound(); resetAll(); $('aCode').value = ''; $('lPass').value = ''; games = [];
+    allFams = new Map(); found = null; hideFound(); resetAll(); $('aCode').value = ''; $('lPass').value = ''; games = []; jobCats = []; renderJobCats();
   }
   if (u && found) renderFound();
 });
@@ -1143,6 +1194,178 @@ $('gamesList').addEventListener('click', e => {
   renderGames();
   toast('✅ تم حذف اللعبة');
 });
+/* ====== فئات المهن ====== */
+let jobCats = [];
+const jcSave = () => setDoc(doc(db, 'settings', 'jobCats'), { list: jobCats });
+const jcUsage = c => { let n = 0; allFams.forEach(d => (d.members || []).forEach(m => { if (m.jobCat === c) n++; })); return n; };
+function refreshJobCatSelects() {
+  document.querySelectorAll('select[data-jobcat]').forEach(sel => {
+    const old = sel.value;
+    const extra = old && !jobCats.includes(old) ? `<option value="${esc(old)}">${esc(old)}</option>` : '';
+    sel.innerHTML = '<option value="">— بدون فئة —</option>' + jobCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + extra;
+    sel.value = old;
+  });
+}
+function renderJobCats() {
+  const box = $('jcList');
+  if (box) box.innerHTML = jobCats.length
+    ? jobCats.map((c, i) => `<span class="chip single">${esc(c)} · 👥 ${jcUsage(c)}` +
+      (isAdmin ? `<button type="button" class="ic" data-jedit="${i}" style="margin-inline-start:6px;padding:0 8px">✏️</button><button type="button" class="rm" data-jdel="${i}" style="margin-inline-start:6px;padding:0 8px">✕</button>` : '') + `</span>`).join('')
+    : '<span class="hint">مفيش فئات لسه، أضف أول فئة من فوق (مثلاً: ضباط شرطة)</span>';
+  refreshJobCatSelects();
+}
+async function loadJobCats() {
+  try { const s = await getDoc(doc(db, 'settings', 'jobCats')); jobCats = s.exists() ? (s.data().list || []) : []; }
+  catch (e) { toast('⚠ تعذر تحميل فئات المهن', false); }
+  renderJobCats();
+}
+$('jcAdd').addEventListener('click', () => {
+  if (!isAdmin) return;
+  const n = $('jcName').value.trim().replace(/\s+/g, ' ');
+  if (!n) { toast('اكتب اسم الفئة', false); return; }
+  if (jobCats.some(c => norm(c) === norm(n))) { toast('الفئة موجودة بالفعل', false); return; }
+  jobCats = [...jobCats, n];
+  jcSave().catch(() => toast('❌ الفئة مااتسجلتش على السيرفر', false, 8000));
+  logAudit('إضافة فئة مهنة', '—', n);
+  $('jcName').value = ''; renderJobCats(); toast('✅ تمت إضافة الفئة');
+});
+$('jcName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('jcAdd').click(); } });
+$('jcList').addEventListener('click', async e => {
+  if (!isAdmin) return;
+  const dl = e.target.closest('[data-jdel]'), ed = e.target.closest('[data-jedit]');
+  if (dl) {
+    const c = jobCats[+dl.dataset.jdel], n = jcUsage(c);
+    if (!confirm('حذف فئة "' + c + '" من القائمة؟' + (n ? '\n(' + n + ' فرد عليهم الفئة دي هتفضل محفوظة عليهم، وتقدر تغيّرها من التعديل بالجملة)' : ''))) return;
+    jobCats = jobCats.filter(x => x !== c);
+    jcSave().catch(() => toast('❌ الحذف مااتسجلش على السيرفر', false, 8000));
+    logAudit('حذف فئة مهنة', '—', c); renderJobCats(); toast('✅ تم حذف الفئة');
+  } else if (ed) {
+    const c = jobCats[+ed.dataset.jedit];
+    const nn = (prompt('اسم الفئة الجديد:', c) || '').trim().replace(/\s+/g, ' ');
+    if (!nn || nn === c) return;
+    if (jobCats.some(x => x !== c && norm(x) === norm(nn))) { toast('فيه فئة بنفس الاسم', false); return; }
+    const hit = [...allFams.entries()].filter(([, f]) => (f.members || []).some(m => m.jobCat === c));
+    if (hit.length && !confirm('هيتغير اسم الفئة عند ' + hit.length + ' أسرة. متأكد؟')) return;
+    jobCats = jobCats.map(x => x === c ? nn : x);
+    try {
+      await jcSave();
+      for (let i = 0; i < hit.length; i += 400) {
+        const wb = writeBatch(db);
+        hit.slice(i, i + 400).forEach(([id, f]) => wb.update(FAM(id), { members: f.members.map(m => m.jobCat === c ? { ...m, jobCat: nn } : m), updatedAt: serverTimestamp() }));
+        await wb.commit();
+      }
+      logAudit('تغيير اسم فئة مهنة', '—', c + ' ← ' + nn); toast('✅ تم تغيير اسم الفئة');
+    } catch (err) { toast('❌ التغيير فشل (' + (err.code || err.message) + ')', false, 10000); }
+    renderJobCats();
+  }
+});
+
+/* ====== تعديل فئات المهن بالجملة ====== */
+let jbPend = {}, jbSel = new Set(), jbTab = 1;
+const jbParents = () => {
+  const out = [];
+  allFams.forEach((d, id) => (d.members || []).forEach(m => { if (isParent(m)) out.push({ m, d, id }); }));
+  return out.sort((a, b) => sortCode(a.d, b.d) || String(a.m.sub).localeCompare(String(b.m.sub), undefined, { numeric: true }));
+};
+const jbCur = m => (m.sub in jbPend) ? jbPend[m.sub] : (m.jobCat || '');
+const jbSet = (m, v) => { if (v === (m.jobCat || '')) delete jbPend[m.sub]; else jbPend[m.sub] = v; };
+const jbOpts = (sel, ph) => (ph ? '<option value="__">— اختر الفئة —</option>' : '') + `<option value=""${sel === '' ? ' selected' : ''}>— بدون فئة —</option>` +
+  jobCats.map(c => `<option value="${esc(c)}"${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('') +
+  (sel && sel !== '__' && !jobCats.includes(sel) ? `<option value="${esc(sel)}" selected>${esc(sel)}</option>` : '');
+function jbFiltered() {
+  const q = norm($('jbQ').value), f = $('jbF').value;
+  return jbParents().filter(({ m }) => (!q || norm(m.name + ' ' + m.sub + ' ' + (m.job || '')).includes(q)) &&
+    (f === 'all' || (f === 'none' ? !jbCur(m) : jbCur(m) === f)));
+}
+let jbGroups = [], jbIdx = new Map(), jbList = [];
+function renderJb() {
+  const fSel = $('jbF'), fOld = fSel.value || 'all';
+  fSel.innerHTML = '<option value="all">كل الأعضاء الأساسيين</option><option value="none">بدون فئة فقط</option>' + jobCats.map(c => `<option value="${esc(c)}">فئة: ${esc(c)}</option>`).join('');
+  fSel.value = [...fSel.options].some(o => o.value === fOld) ? fOld : 'all';
+  jbIdx = new Map(jbParents().map(x => [x.m.sub, x]));
+  jbList = jbFiltered();
+  $('jbV1').classList.toggle('hidden', jbTab !== 1); $('jbV2').classList.toggle('hidden', jbTab !== 2);
+  $('jbT1').classList.toggle('active', jbTab === 1); $('jbT2').classList.toggle('active', jbTab === 2);
+  const scr = document.querySelector('#jbModal .jb-tbl'), top = scr ? scr.scrollTop : 0;
+  if (jbTab === 1) {
+    const g = new Map(); let blank = 0;
+    jbList.forEach(x => { const t = (x.m.job || '').trim(); if (!t) { blank++; return; } const k = norm(t); if (!g.has(k)) g.set(k, { t, arr: [] }); g.get(k).arr.push(x); });
+    jbGroups = [...g.values()].sort((a, b) => b.arr.length - a.arr.length);
+    $('jbV1').innerHTML = jbGroups.length
+      ? `<div class="jb-tbl"><table><thead><tr><th>المهنة المكتوبة</th><th>العدد</th><th>الفئة الحالية</th><th>الفئة الجديدة</th></tr></thead><tbody>` +
+        jbGroups.map((gr, i) => {
+          const cs = [...new Set(gr.arr.map(x => jbCur(x.m)))];
+          const cur = cs.length > 1 ? 'متنوعة' : (cs[0] || '—'), ch = gr.arr.some(x => x.m.sub in jbPend);
+          return `<tr class="${ch ? 'chg' : ''}"><td>${esc(gr.t)}</td><td>${gr.arr.length}</td><td>${esc(cur)}</td><td><select data-jg="${i}">${jbOpts(cs.length === 1 && cs[0] ? cs[0] : '__', true)}</select></td></tr>`;
+        }).join('') + `</tbody></table></div>` + (blank ? `<div class="hint">${blank} فرد مهنتهم مكتوبة فاضية — عدّلهم من تبويب "فرد فرد".</div>` : '')
+      : '<div class="hint" style="margin:10px 0">مفيش مهن مطابقة للبحث/الفلتر.</div>';
+  } else {
+    const shown = jbList.slice(0, 300);
+    $('jbV2').innerHTML =
+      `<div class="jb-tb"><button type="button" class="btn-outline" id="jbSelAll">تحديد كل النتائج (${jbList.length})</button><button type="button" class="btn-outline" id="jbSelNone">إلغاء التحديد</button>` +
+      `<select id="jbTarget">${jbOpts('__', true)}</select><button type="button" id="jbApply">تطبيق على المحدد (${jbSel.size})</button></div>` +
+      `<div class="jb-tbl"><table><thead><tr><th></th><th>الكود</th><th>الاسم</th><th>الصلة</th><th>المهنة المكتوبة</th><th>الفئة</th></tr></thead><tbody>` +
+      shown.map(({ m, d }) => `<tr class="${m.sub in jbPend ? 'chg' : ''}"><td><input type="checkbox" data-js="${esc(m.sub)}"${jbSel.has(m.sub) ? ' checked' : ''}></td><td dir="ltr">${esc(m.sub)}</td><td>${esc(m.name || '')}</td><td>${esc(m.sub === d.code ? holderLbl(d) + ' (أساسي)' : m.rel)}</td><td>${esc(m.job || '—')}</td><td><select data-jr="${esc(m.sub)}">${jbOpts(jbCur(m), false)}</select></td></tr>`).join('') +
+      `</tbody></table></div>` + (jbList.length > shown.length ? `<div class="hint">معروض أول ${shown.length} من ${jbList.length} — ضيّق البحث أو استخدم "تحديد كل النتائج" لتطبيق فئة على الكل.</div>` : '');
+  }
+  const t2 = document.querySelector('#jbModal .jb-tbl'); if (t2) t2.scrollTop = top;
+  $('jbCnt').textContent = Object.keys(jbPend).length + ' تعديل غير محفوظ';
+}
+async function jbSave() {
+  const subs = Object.keys(jbPend);
+  if (!subs.length) { toast('مفيش تعديلات للحفظ', false); return; }
+  const byFam = new Map();
+  subs.forEach(s => { const x = jbIdx.get(s); if (x) { if (!byFam.has(x.id)) byFam.set(x.id, []); byFam.get(x.id).push(s); } });
+  const btn = $('jbSave'); btn.disabled = true;
+  try {
+    const ents = [...byFam.entries()];
+    for (let i = 0; i < ents.length; i += 400) {
+      const wb = writeBatch(db);
+      ents.slice(i, i + 400).forEach(([id, ss]) => { const d = allFams.get(id); wb.update(FAM(id), { members: d.members.map(m => ss.includes(m.sub) ? { ...m, jobCat: jbPend[m.sub] } : m), updatedAt: serverTimestamp() }); });
+      await wb.commit();
+    }
+    logAudit('تعديل فئات المهن بالجملة', '—', subs.length + ' فرد في ' + byFam.size + ' أسرة');
+    toast('✅ تم حفظ ' + subs.length + ' تعديل'); jbPend = {}; jbSel.clear();
+  } catch (err) { toast('❌ الحفظ فشل (' + (err.code || err.message) + ')', false, 10000); }
+  btn.disabled = false; renderJb();
+}
+function jbClose() {
+  if (Object.keys(jbPend).length && !confirm('فيه ' + Object.keys(jbPend).length + ' تعديل لسه ماتحفظش. تقفل وتتجاهلهم؟')) return;
+  jbPend = {}; jbSel.clear(); $('jbModal').classList.add('hidden');
+}
+$('jbOpen').addEventListener('click', () => {
+  if (!isAdmin) return;
+  if (!allFams.size) { toast('مفيش بيانات لسه', false); return; }
+  if (!jobCats.length) { toast('أضف فئات المهن الأول من فوق', false); return; }
+  jbPend = {}; jbSel.clear(); jbTab = 1; $('jbQ').value = ''; $('jbF').value = 'all';
+  $('jbModal').classList.remove('hidden'); renderJb();
+});
+$('jbClose').addEventListener('click', jbClose);
+$('jbSave').addEventListener('click', jbSave);
+$('jbUndo').addEventListener('click', () => { jbPend = {}; renderJb(); });
+$('jbT1').addEventListener('click', () => { jbTab = 1; renderJb(); });
+$('jbT2').addEventListener('click', () => { jbTab = 2; renderJb(); });
+let jbTimer; $('jbQ').addEventListener('input', () => { clearTimeout(jbTimer); jbTimer = setTimeout(renderJb, 250); });
+$('jbF').addEventListener('change', renderJb);
+$('jbModal').addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.jg !== undefined) { const gr = jbGroups[+el.dataset.jg]; if (gr && el.value !== '__') { gr.arr.forEach(x => jbSet(x.m, el.value)); renderJb(); } }
+  else if (el.dataset.jr !== undefined) { const x = jbIdx.get(el.dataset.jr); if (x) { jbSet(x.m, el.value); renderJb(); } }
+  else if (el.dataset.js !== undefined) { if (el.checked) jbSel.add(el.dataset.js); else jbSel.delete(el.dataset.js); $('jbApply').textContent = 'تطبيق على المحدد (' + jbSel.size + ')'; }
+});
+$('jbModal').addEventListener('click', e => {
+  const id = e.target.id;
+  if (id === 'jbSelAll') { jbList.forEach(x => jbSel.add(x.m.sub)); renderJb(); }
+  else if (id === 'jbSelNone') { jbSel.clear(); renderJb(); }
+  else if (id === 'jbApply') {
+    const v = $('jbTarget').value;
+    if (v === '__') { toast('اختار الفئة الأول', false); return; }
+    if (!jbSel.size) { toast('حدد أعضاء الأول', false); return; }
+    jbSel.forEach(s => { const x = jbIdx.get(s); if (x) jbSet(x.m, v); });
+    jbSel.clear(); renderJb();
+  }
+});
+
 /* ====== القوالب ====== */
 function childHtml(title, removable) {
   const n = ++uid;
@@ -1264,8 +1487,33 @@ $('tabIds').addEventListener('click', () => setMode('ids'));
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const PAL = ['#ff5500','#0f766e','#2563eb','#7c3aed','#f59e0b','#16a34a','#db2777','#64748b'];
 const AGE_ORDER = ['أقل من 6','6 – 11','12 – 17','18 – 29','30 – 49','50+'];
+const AGE_PAR = ['أقل من 30', '30 – 39', '40 – 49', '50 – 59', '60+'];
+const AGE_KID = ['أقل من 6', '6 – 11', '12 – 17', '18+'];
+const parGrp = a => a < 30 ? AGE_PAR[0] : a < 40 ? AGE_PAR[1] : a < 50 ? AGE_PAR[2] : a < 60 ? AGE_PAR[3] : AGE_PAR[4];
+const kidGrp = a => a < 6 ? AGE_KID[0] : a < 12 ? AGE_KID[1] : a < 18 ? AGE_KID[2] : AGE_KID[3];
+const isParent = m => m.rel !== 'ابن' && m.rel !== 'عضو إضافي';
 const ageGrp = a => a < 6 ? AGE_ORDER[0] : a < 12 ? AGE_ORDER[1] : a < 18 ? AGE_ORDER[2] : a < 30 ? AGE_ORDER[3] : a < 50 ? AGE_ORDER[4] : AGE_ORDER[5];
-const dashF = { range: 'all', from: '', to: '' };
+const dashF = { range: 'all', from: '', to: '', series: '' };
+const seriesList = () => { const m = new Map(); allFams.forEach(d => { const k = String(d.code || '').slice(0, 2); if (/^\d\d$/.test(k)) m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])); };
+const serLbl = () => dashF.series ? ' — أكواد ' + dashF.series : '';
+function fillSeries() {
+  const sel = $('dSeries'); if (!sel) return;
+  const sl = seriesList();
+  if (dashF.series && !sl.some(x => x[0] === dashF.series)) dashF.series = '';
+  const sig = JSON.stringify(sl) + '|' + dashF.series;
+  if (sel.dataset.sig === sig) return;
+  sel.dataset.sig = sig;
+  sel.innerHTML = '<option value="">كل الأكواد</option>' + sl.map(([k, n]) => `<option value="${k}">أكواد ${k} (${n} أسرة)</option>`).join('');
+  sel.value = dashF.series;
+}
+function openSummaryChooser() {
+  if (!allFams.size) { toast('مفيش بيانات لسه', false); return; }
+  const sl = seriesList();
+  if (!sl.length) { openReport('summary'); return; }
+  $('serBtns').innerHTML = [['', 'كل الأكواد معًا', allFams.size], ...sl.map(([k, n]) => [k, 'أكواد ' + k + ' لوحدها', n])]
+    .map(([k, t, n]) => `<button type="button" class="ser-btn ${k === dashF.series ? '' : 'btn-outline'}" data-ser="${k}">${t} <small>(${n} أسرة)</small></button>`).join('');
+  $('serModal').classList.remove('hidden');
+}
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const vv = x => (x == null || x === '' ? '' : esc(x)) || '—';
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
@@ -1285,10 +1533,11 @@ function rangeDates() {
   else if (dashF.range === 'custom') { from = dashF.from; to = dashF.to; }
   return { from, to };
 }
-const rangeLabel = () => { const r = rangeDates(); return r.from || r.to ? 'الفترة: ' + (r.from || '…') + ' ← ' + (r.to || '…') : 'الفترة: كل البيانات'; };
+const rangeLabel = () => { const r = rangeDates(); return (r.from || r.to ? 'الفترة: ' + (r.from || '…') + ' ← ' + (r.to || '…') : 'الفترة: كل البيانات') + serLbl(); };
 function filteredFams() {
   const { from, to } = rangeDates();
   return [...allFams.values()].filter(d => {
+    if (dashF.series && !String(d.code).startsWith(dashF.series)) return false;
     const x = d.memberDate || '';
     if (from && x < from) return false;
     if (to && x > to) return false;
@@ -1353,6 +1602,11 @@ function analyze(fams) {
   const bad = issues.reduce((s, i) => s + i.items.length, 0);
   const score = total ? Math.max(0, Math.round((1 - bad / total) * 100)) : 100;
 
+  const parents = P.filter(isParent), extras = P.filter(m => m.rel === 'عضو إضافي');
+  const agesOf = (arr, order, grp) => order.map(k => [k, arr.filter(m => { const a = age(m); return a != null && grp(a) === k; }).length]);
+  const jcc = {};
+  parents.forEach(m => { const k = (m.jobCat || '').trim() || 'غير مصنف'; jcc[k] = (jcc[k] || 0) + 1; });
+  const jobCatRows = Object.entries(jcc).sort((a, b) => (a[0] === 'غير مصنف') - (b[0] === 'غير مصنف') || b[1] - a[1]);
   const genders = by(P, m => gen(m));
   const top = [...monthRows].sort((a, b) => b.fam - a.fam)[0];
   const avgSize = fams.length ? P.length / fams.length : 0;
@@ -1367,6 +1621,7 @@ function analyze(fams) {
 
   return { fams, people: P, kids, gen, age, nF: fams.length, nP: P.length, nK: kids.length, avgSize, genders,
     ages: AGE_ORDER.map(k => [k, P.filter(m => { const a = age(m); return a != null && ageGrp(a) === k; }).length]),
+    parents, extras, agesPar: agesOf(parents, AGE_PAR, parGrp), agesKid: agesOf(kids, AGE_KID, kidGrp), jobCats: jobCatRows,
     games: gamesRows, sports, kidsIn, famSize, jobs: by(P, m => (m.job || '').trim()).slice(0, 6),
     quals: by(P, m => (m.qual || '').trim()).slice(0, 6), monthRows, issues, score, insights };
 }
@@ -1420,7 +1675,8 @@ const REPORTS = [
   ['families', '👨‍👩‍👧', 'كشف الأسر', 'كل الأسر بالكود والتليفون وعدد الأفراد'],
   ['people', '🧾', 'كشف الأفراد', 'كل الأفراد: النوع والسن والرقم القومي'],
   ['games', '⚽', 'كشف الألعاب', 'المشتركين في كل لعبة'],
-  ['ages', '🎂', 'الفئات العمرية', 'توزيع الأعمار وقائمة الأبناء'],
+  ['ages', '🎂', 'الفئات العمرية', 'الزوج والزوجة لوحدهم والأبناء لوحدهم'],
+  ['jobcats', '💼', 'كشف فئات المهن', 'الزوج والزوجة مقسمين حسب فئة المهنة'],
   ['monthly', '📅', 'التسجيلات الشهرية', 'جدول ورسم شهري وتراكمي'],
   ['memq', '🧩', 'تقرير مخصص (ناقص / كامل / الكل)', 'اختار الأعضاء والأعمدة والعنوان وأعمدة فاضية بأسمائك'],
   ['gen', '🛠', 'منشئ التقارير (Generate Report)', 'أنشئ أي تقرير: فلاتر وأعمدة وترتيب وتجميع وقوالب وأعمدة فاضية'],
@@ -1436,6 +1692,7 @@ function buildDashShell() {
     <div class="dbar-f"><label>الفترة</label><select id="dRange">
       <option value="all">كل الفترات</option><option value="month">هذا الشهر</option><option value="3m">آخر 3 شهور</option>
       <option value="6m">آخر 6 شهور</option><option value="year">هذه السنة</option><option value="custom">فترة مخصصة</option></select></div>
+    <div class="dbar-f"><label>سلسلة الكود</label><select id="dSeries"></select></div>
     <div class="dbar-f cust hidden"><label>من</label><input type="date" id="dFrom"></div>
     <div class="dbar-f cust hidden"><label>إلى</label><input type="date" id="dTo"></div>
     <div class="dbar-b"><button type="button" class="btn-sm" data-rp="summary">📄 التقرير الشامل PDF</button>
@@ -1449,6 +1706,7 @@ function buildDashShell() {
 }
 function renderDash() {
   if (!$('dashBody')) buildDashShell();
+  fillSeries();
   const body = $('dashBody');
   if (!allFams.size) { body.innerHTML = '<div class="hint">مفيش بيانات لسه، أو لسه بيتحمّل...</div>'; return; }
   const fams = filteredFams();
@@ -1465,10 +1723,12 @@ function renderDash() {
     `<div class="dgrid">` +
     pn('📈 نمو التسجيلات الشهرية', lineChart(mr.map(r => [r.label, r.fam])), 'span2') +
     pn('⚥ توزيع النوع', donut(S.genders)) +
-    pn('🎂 الفئات العمرية', colBars(S.ages)) +
+    pn('🎂 الفئات العمرية — الزوج والزوجة (' + S.parents.length + ')', colBars(S.agesPar)) +
+    pn('🧒 الفئات العمرية — الأبناء (' + S.nK + ')', colBars(S.agesKid, '#0f766e')) +
     pn('⚽ أكثر الألعاب اشتراكًا', hbars(S.games.slice(0, 8))) +
     pn('🏅 نوع اشتراك الأبناء', donut(S.sports)) +
     pn('👪 حجم الأسرة', hbars(S.famSize)) +
+    pn('🏷 فئات المهن (الزوج والزوجة)', hbars(S.jobCats)) +
     pn('💼 أعلى المهن', hbars(S.jobs)) +
     pn('🎓 المؤهلات', hbars(S.quals)) +
     pn('🧹 جودة البيانات', `<div class="donut">${ring(S.score)}<div class="legend">${S.issues.map(i => `<div class="lg"><i style="background:${i.items.length ? '#dc2626' : '#16a34a'}"></i>${esc(i.k)}<b>${i.items.length}</b></div>`).join('')}<button type="button" class="btn-outline" data-rp="quality" style="margin-top:8px;padding:8px;font-size:13px">📄 تقرير النواقص</button></div></div>`) +
@@ -1486,11 +1746,19 @@ $('dashMode').addEventListener('change', e => {
   if (el.id === 'dRange') { dashF.range = el.value; document.querySelectorAll('#dashMode .cust').forEach(x => x.classList.toggle('hidden', el.value !== 'custom')); }
   else if (el.id === 'dFrom') dashF.from = el.value;
   else if (el.id === 'dTo') dashF.to = el.value;
+  else if (el.id === 'dSeries') dashF.series = el.value;
   else return;
   renderDash();
 });
 $('dashMode').addEventListener('click', e => { if (e.target.closest('#dCsv')) exportCsv(); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-rp]'); if (b) openReport(b.dataset.rp); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-rp]'); if (!b) return; if (b.dataset.rp === 'summary') openSummaryChooser(); else openReport(b.dataset.rp); });
+$('serBtns').addEventListener('click', e => {
+  const b = e.target.closest('[data-ser]'); if (!b) return;
+  dashF.series = b.dataset.ser; $('serModal').classList.add('hidden');
+  fillSeries(); renderDash(); openReport('summary');
+});
+$('serClose').addEventListener('click', () => $('serModal').classList.add('hidden'));
+$('serModal').addEventListener('click', e => { if (e.target === $('serModal')) $('serModal').classList.add('hidden'); });
 
 /* ----- تصدير Excel (CSV بترميز يدعم العربي) ----- */
 function exportCsv() {
@@ -1548,7 +1816,8 @@ const BUILD = {
     `<div class="rp-kpis">${rpK(S.nF, 'إجمالي الأسر')}${rpK(S.nP, 'إجمالي الأفراد')}${rpK(S.nK, 'الأبناء')}${rpK(S.avgSize.toFixed(1), 'متوسط حجم الأسرة')}${rpK(pct(S.kidsIn, S.nK) + '%', 'أبناء مشتركين في ألعاب')}${rpK(S.score + '%', 'جودة البيانات')}</div>` +
     `<ul class="rp-ins">${S.insights.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` +
     rpS('نمو التسجيلات الشهرية (عدد الأسر)', lineChart(S.monthRows.map(r => [r.label, r.fam]))) +
-    `<div class="rp-2">${rpS('توزيع النوع', donut(S.genders))}${rpS('الفئات العمرية', colBars(S.ages))}</div>` +
+    `<div class="rp-2">${rpS('توزيع النوع', donut(S.genders))}${rpS('فئات المهن (الزوج والزوجة)', hbars(S.jobCats))}</div>` +
+    `<div class="rp-2">${rpS('الفئات العمرية — الزوج والزوجة', colBars(S.agesPar))}${rpS('الفئات العمرية — الأبناء', colBars(S.agesKid, '#0f766e'))}</div>` +
     `<div class="rp-2">${rpS('أكثر الألعاب اشتراكًا', hbars(S.games.slice(0, 8)))}${rpS('نوع اشتراك الأبناء', donut(S.sports))}</div>` +
     `<div class="rp-2">${rpS('حجم الأسرة', hbars(S.famSize))}${rpS('أعلى المهن', hbars(S.jobs))}</div>` }),
 
@@ -1583,18 +1852,42 @@ const BUILD = {
   },
 
   ages: S => {
-    const dist = AGE_ORDER.map(k => {
-      const ps = S.people.filter(m => { const a = S.age(m); return a != null && ageGrp(a) === k; });
+    const tbl = (order, grp, arr) => order.map(k => {
+      const ps = arr.filter(m => { const a = S.age(m); return a != null && grp(a) === k; });
       return [k, ps.length, ps.filter(m => S.gen(m) === 'ذكر').length, ps.filter(m => S.gen(m) === 'أنثى').length];
     });
-    const unk = S.people.filter(m => S.age(m) == null).length;
+    const heads = ['الفئة العمرية', 'الإجمالي', 'ذكور', 'إناث'];
+    const unkP = S.parents.filter(m => S.age(m) == null).length, unkK = S.kids.filter(m => S.age(m) == null).length;
     const kl = S.kids.map(m => ({ m, a: S.age(m) })).sort((x, y) => (x.a == null) - (y.a == null) || x.a - y.a);
-    return { title: 'تقرير الفئات العمرية', sub: 'محسوبة من الرقم القومي', body:
-      rpS('توزيع الأفراد حسب السن', colBars(S.ages)) +
-      TB(['الفئة العمرية', 'الإجمالي', 'ذكور', 'إناث'], dist.map(r => r.map(esc))) +
-      `<div class="hint" style="margin:6px 0 10px">أفراد بدون رقم قومي (غير محسوبين في الفئات): ${unk}</div>` +
+    return { title: 'تقرير الفئات العمرية', sub: 'الزوج والزوجة منفصلين عن الأبناء — محسوبة من الرقم القومي', body:
+      `<h3>الزوج والزوجة (${S.parents.length})</h3>` +
+      rpS('توزيع الزوج والزوجة حسب السن', colBars(S.agesPar)) +
+      TB(heads, tbl(AGE_PAR, parGrp, S.parents).map(r => r.map(esc))) +
+      `<div class="hint" style="margin:6px 0 14px">بدون رقم قومي (غير محسوبين في الفئات): ${unkP}</div>` +
+      `<h3>الأبناء (${S.kids.length})</h3>` +
+      rpS('توزيع الأبناء حسب السن', colBars(S.agesKid, '#0f766e')) +
+      TB(heads, tbl(AGE_KID, kidGrp, S.kids).map(r => r.map(esc))) +
+      `<div class="hint" style="margin:6px 0 14px">بدون رقم قومي (غير محسوبين في الفئات): ${unkK}</div>` +
+      (S.extras.length ? `<div class="hint" style="margin:0 0 14px">أعضاء إضافيين غير محسوبين في الفئات: ${S.extras.length}</div>` : '') +
       `<h3>قائمة الأبناء (${kl.length})</h3>` +
       TB(['م', 'الكود', 'الاسم', 'السن', 'النوع', 'الألعاب'], kl.map((x, i) => [i + 1, num(x.m.sub), vv(x.m.name), x.a == null ? '—' : x.a, S.gen(x.m) || '—', vv(x.m.games)])) };
+  },
+
+  jobcats: S => {
+    const map = new Map();
+    S.fams.forEach(d => (d.members || []).filter(isParent).forEach(m => {
+      const k = (m.jobCat || '').trim() || 'غير مصنف';
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push({ m, d });
+    }));
+    const names = [...map.keys()].sort((a, b) => (a === 'غير مصنف') - (b === 'غير مصنف') || map.get(b).length - map.get(a).length);
+    if (!names.length) return { title: 'كشف فئات المهن', sub: '', body: '<div class="hint">مفيش بيانات في الفترة دي.</div>' };
+    const total = names.reduce((s, k) => s + map.get(k).length, 0);
+    const sum = TB(['م', 'الفئة', 'العدد', 'النسبة'], names.map((k, i) => [i + 1, esc(k), map.get(k).length, pct(map.get(k).length, total) + '%']));
+    const relOf = x => x.m.sub === x.d.code ? holderLbl(x.d) + ' (أساسي)' : x.m.rel;
+    const per = names.map(k => `<div class="rp-sec" style="break-inside:auto"><h4>💼 ${esc(k)} — ${map.get(k).length}</h4>` +
+      TB(['م', 'الكود', 'الاسم', 'الصلة', 'المهنة', 'التليفون'], map.get(k).sort((a, b) => sortCode(a.d, b.d)).map((x, i) => [i + 1, num(x.m.sub), vv(x.m.name), vv(relOf(x)), vv(x.m.job), num(x.m.phone || parentPhone(x.d))])) + '</div>').join('');
+    return { title: 'كشف فئات المهن', sub: `الزوج والزوجة — ${total} فرد في ${names.length} فئة`, body: rpS('ملخص الفئات', sum) + per };
   },
 
   monthly: S => {
@@ -1663,6 +1956,7 @@ const MQ_ITEMS = [
   ['phone', 'التليفون', 'تليفون', m => !!m.phone],
   ['nid', 'الرقم القومي', 'رقم قومي', m => !!parseNid(m.nid || '')],
   ['job', 'المهنة', 'مهنة', m => !!m.job],
+  ['jobCat', 'فئة المهنة', 'فئة مهنة', m => !!m.jobCat],
   ['qual', 'المؤهل', 'مؤهل', m => !!m.qual],
   ['nat', 'الجنسية', 'جنسية', m => !!m.nat],
   ['addr', 'العنوان', 'عنوان', m => !!m.addr],
@@ -1679,6 +1973,7 @@ const MQ_COLS = [
   ['birth', 'تاريخ الميلاد', m => { const p = parseNid(m.nid || ''); return p ? p.birth.toLocaleDateString('en-GB') : ''; }],
   ['nid', 'الرقم القومي', m => m.nid],
   ['job', 'المهنة', m => m.job],
+  ['jobCat', 'فئة المهنة', m => m.jobCat],
   ['qual', 'المؤهل', m => m.qual],
   ['nat', 'الجنسية', m => m.nat],
   ['addr', 'العنوان', m => m.addr],
@@ -1740,7 +2035,7 @@ async function runMq() {
   const per = MQ.per || '0', fm = per !== '0' ? 'flat' : (MQ.fam || 'merge'), flat = fm === 'flat', hasCheck = its.length > 0;
   const ALLR = ['main', 'spouse', 'extra', 'kid'];
   // البنود المنطبقة على كل نوع فرد
-  const APPL = { phone: ['main', 'spouse', 'extra'], nid: ALLR, job: ['main', 'spouse'], qual: ['main', 'spouse'], nat: ['main', 'spouse'], addr: ['main', 'spouse'], gender: ALLR, expiry: ['main'], photo: ALLR };
+  const APPL = { phone: ['main', 'spouse', 'extra'], nid: ALLR, job: ['main', 'spouse'], jobCat: ['main', 'spouse'], qual: ['main', 'spouse'], nat: ['main', 'spouse'], addr: ['main', 'spouse'], gender: ALLR, expiry: ['main'], photo: ALLR };
   const roleOf = (m, main) => m === main ? 'main' : m.rel === 'ابن' ? 'kid' : m.rel === 'عضو إضافي' ? 'extra' : 'spouse';
   const evalP = (m, d, role) => {
     const res = its.map(x => APPL[x[0]].includes(role) ? !!x[3](m, d) : null);
@@ -1850,6 +2145,7 @@ const GC = {
   phone: ['التليفون', P => P.m.phone],
   pphone: ['تليفون الأسرة (العضو الأساسي)', P => parentPhone(P.d)],
   job: ['المهنة', P => P.m.job],
+  jobCat: ['فئة المهنة', P => P.m.jobCat],
   qual: ['المؤهل', P => P.m.qual],
   nat: ['الجنسية', P => P.m.nat],
   addr: ['العنوان', P => P.m.addr],
@@ -1868,10 +2164,10 @@ const GC = {
 const GC_NUM = new Set(['sub', 'fam', 'nid', 'phone', 'pphone', 'birth', 'join', 'exp', 'regMonth']);
 const GC_DEF_ON = ['sub', 'name', 'rel', 'gender', 'age', 'phone', 'games', 'status'];
 const GROUPS = [['', 'بدون تجميع'], ['games', 'اللعبة'], ['rel', 'الصلة'], ['gender', 'النوع'], ['ageGroup', 'الفئة العمرية'], ['status', 'حالة العضوية'],
-  ['regMonth', 'شهر التسجيل'], ['job', 'المهنة'], ['qual', 'المؤهل'], ['nat', 'الجنسية'], ['fam', 'الأسرة']];
-const GHAS_L = [['phone', 'التليفون'], ['nid', 'الرقم القومي (صحيح)'], ['job', 'المهنة'], ['qual', 'المؤهل'], ['nat', 'الجنسية'], ['addr', 'العنوان'],
+  ['regMonth', 'شهر التسجيل'], ['job', 'المهنة'], ['jobCat', 'فئة المهنة'], ['qual', 'المؤهل'], ['nat', 'الجنسية'], ['fam', 'الأسرة']];
+const GHAS_L = [['phone', 'التليفون'], ['nid', 'الرقم القومي (صحيح)'], ['job', 'المهنة'], ['jobCat', 'فئة المهنة'], ['qual', 'المؤهل'], ['nat', 'الجنسية'], ['addr', 'العنوان'],
   ['gender', 'النوع'], ['games', 'الألعاب'], ['expiry', 'تاريخ الانتهاء'], ['photo', 'الصورة']];
-const GHAS = { phone: P => !!P.m.phone, nid: P => !!P.nid, job: P => !!P.m.job, qual: P => !!P.m.qual, nat: P => !!P.m.nat, addr: P => !!P.m.addr,
+const GHAS = { phone: P => !!P.m.phone, nid: P => !!P.nid, job: P => !!P.m.job, jobCat: P => !!P.m.jobCat, qual: P => !!P.m.qual, nat: P => !!P.m.nat, addr: P => !!P.m.addr,
   gender: P => !!P.gender, games: P => !!P.m.games, expiry: P => !!P.d.expiryDate, photo: P => photoIds.has(P.m.sub) };
 const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const GEN_KEY = 'g1GenCfgV1', GEN_PRE = 'g1GenPresetsV1';
@@ -2200,8 +2496,8 @@ async function openReport(type) {
     catch (e) { if (type === 'nophoto') { toast('❌ تعذر قراءة الصور (' + (e.code || e.message) + ')', false, 8000); return; } }
   }
   const r = BUILD[type](analyze(fams));
-  showReport(r.title, r.sub, r.body);
-  logAudit('تقرير', '—', r.title);
+  showReport(r.title + serLbl(), r.sub, r.body);
+  logAudit('تقرير', '—', r.title + serLbl());
 }
 
 /* ====== حالة العضوية + سعة الألعاب والمدرب ====== */
@@ -2744,11 +3040,11 @@ function collect() {
   const members = [{ sub: code, rel: 'عضو أساسي', name: $('mName').value.trim(),
     nid: $('mNid').value.trim(), phone: $('mPhone').value.trim(), sport: '', games: '',
     gender: holder() === 'wife' ? 'أنثى' : 'ذكر', nat: $('mNat').value.trim(),
-    job: $('mJob').value.trim(), qual: $('mQual').value.trim(), addr: $('mAddr').value.trim() }];
+    job: $('mJob').value.trim(), jobCat: $('mJobCat').value, qual: $('mQual').value.trim(), addr: $('mAddr').value.trim() }];
   if ($('hasWife').checked) {
     members.push({ sub: code + '-B', rel: holder() === 'wife' ? 'زوج' : 'زوجة', gender: $('wGender').value || (holder() === 'wife' ? 'ذكر' : 'أنثى'), nat: $('wNat').value.trim(), name: $('wName').value.trim(),
       nid: $('wNid').value.trim(), phone: $('wPhone').value.trim(), sport: '', games: '',
-      job: $('wJob').value.trim(), qual: $('wQual').value.trim(), addr: $('wAddr').value.trim() });
+      job: $('wJob').value.trim(), jobCat: $('wJobCat').value, qual: $('wQual').value.trim(), addr: $('wAddr').value.trim() });
   }
   let kidsCount = 0;
   if ($('hasKids').checked) {
@@ -2942,7 +3238,8 @@ function openEdit(i) {
   $('xExpF').classList.toggle('hidden', !isMain); $('xExpiry').value = found.expiryDate || '';
   $('xPhoneF').classList.toggle('hidden', isKid);
   $('xExtraF').classList.toggle('hidden', !(isMain || m.rel === 'زوجة' || m.rel === 'زوج'));
-  $('xNat').value = m.nat || ''; $('xJob').value = m.job || ''; $('xQual').value = m.qual || ''; $('xAddr').value = m.addr || '';
+  $('xNat').value = m.nat || ''; $('xJob').value = m.job || ''; $('xQual').value = m.qual || '';
+  { const s = $('xJobCat'); s.value = ''; if (m.jobCat) { if (![...s.options].some(o => o.value === m.jobCat)) s.add(new Option(m.jobCat, m.jobCat)); s.value = m.jobCat; } } $('xAddr').value = m.addr || '';
   $('xGamesF').classList.toggle('hidden', !isKid);
   $('xGender').value = m.gender || '';
   if (isKid) {
@@ -2975,7 +3272,7 @@ $('editSave').addEventListener('click', () => {
   }
   const old = found.members[editIdx], m = { ...old }, isMain = old.sub === found.code;
   m.name = $('xName').value.trim(); m.nid = $('xNid').value.trim();
-  if (isMain || old.rel === 'زوجة' || old.rel === 'زوج') { m.nat = $('xNat').value.trim(); m.job = $('xJob').value.trim(); m.qual = $('xQual').value.trim(); m.addr = $('xAddr').value.trim(); }
+  if (isMain || old.rel === 'زوجة' || old.rel === 'زوج') { m.nat = $('xNat').value.trim(); m.job = $('xJob').value.trim(); m.jobCat = $('xJobCat').value; m.qual = $('xQual').value.trim(); m.addr = $('xAddr').value.trim(); }
   if (old.rel === 'ابن') {
     const t = $('xSport').value;
     const g = t === 'none' ? [] : [$('xG1').value, t === 'team' ? $('xG2').value : ''].filter(Boolean);
@@ -2994,7 +3291,7 @@ $('editSave').addEventListener('click', () => {
     const o = found.mainName;   // الأبناء اللي اسمهم بينتهي باسم الأب القديم ياخدوا الاسم الجديد (للزوج بس)
     list.forEach((x, i) => { if (found.holder !== 'wife' && x.rel === 'ابن' && o && x.name.endsWith(' ' + o)) list[i] = { ...x, name: x.name.slice(0, -o.length) + m.name }; });
   }
-    const keys = ['name', 'nid', 'phone', 'nat', 'job', 'qual', 'addr', 'gender', 'sport', 'games'];
+    const keys = ['name', 'nid', 'phone', 'nat', 'job', 'jobCat', 'qual', 'addr', 'gender', 'sport', 'games'];
   const diff = keys.filter(k => (old[k] || '') !== (m[k] || '')).map(k => k + ': ' + (old[k] || '—') + ' ← ' + (m[k] || '—')).join(' | ');
   saveFamily(upd, '✅ تم التعديل', 'تعديل', old.sub + ' — ' + (diff || 'بدون تغيير في البيانات'));
 });
@@ -3033,7 +3330,7 @@ async function printFamily() {
   const block = (title, m, extra) =>
     `<h3>${title}</h3><div class="pf-grid">` +
     cell('الكود', m.sub) + cell('الاسم', m.name) + extra +
-    cell('الرقم القومي', m.nid) + cell('التليفون', m.phone) + cell('المهنة', m.job) + cell('المؤهل', m.qual) + cell('الجنسية', m.nat) + cell('النوع', gen(m)) +
+    cell('الرقم القومي', m.nid) + cell('التليفون', m.phone) + cell('المهنة', m.job) + cell('فئة المهنة', m.jobCat) + cell('المؤهل', m.qual) + cell('الجنسية', m.nat) + cell('النوع', gen(m)) +
     `<div class="pf-full"><b>العنوان:</b> ${v(m.addr)}</div></div>`;
   const rows = mem.map(m =>
     `<tr><td dir="ltr">${esc(m.sub)}</td><td>${v(m.name)}</td><td>${v(m.rel)}</td><td>${gen(m) || '—'}</td>` +
